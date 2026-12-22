@@ -1,16 +1,24 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import Saga from './saga/Saga';
 
-// The site currently shows only the Ramayana scroll (src/saga). Nothing was
-// removed: to bring back the Twelve-Point Compass render <Compass /> from
-// './compass/Compass' with './compass/compass.css'; for the games and effects
-// render <App /> from './App' with './styles/global.css'.
+// One site is shown at a time. Earlier ones are kept and open with ?site=...
+// Change DEFAULT to put another one on the front page.
+const DEFAULT = 'doom';
+const SITES: Record<string, { title: string; load: () => Promise<{ default: ComponentType }> }> = {
+  doom: { title: 'DOOM ON-LINE - Welcome, insect', load: () => import('./doom/Doom') },
+  ramayana: { title: 'Ramayana · ラーマーヤナ', load: () => import('./saga/Saga') },
+  compass: { title: 'Twelve-Point Compass', load: async () => { await import('./compass/compass.css'); return import('./compass/Compass'); } },
+  arcade: { title: 'The Back Bench', load: async () => { await import('./styles/global.css'); return import('./App'); } },
+};
+const asked = new URLSearchParams(location.search).get('site') ?? DEFAULT;
+const site = Object.hasOwn(SITES, asked) ? SITES[asked] : SITES[DEFAULT];
+document.title = site.title;
+const Site = lazy(site.load);
+
 const root = document.getElementById('root');
 if (!root) throw new Error('missing #root');
-
 createRoot(root).render(
   <StrictMode>
-    <Saga />
+    <Suspense fallback={null}><Site /></Suspense>
   </StrictMode>,
 );
