@@ -1,10 +1,12 @@
 /**
  * DOOM ON-LINE: an unofficial, non-commercial fan page, written as if Doctor
  * Doom had built his own home page in 1997. Everything on it (drawings,
- * music, jokes) is made here in code; no comic art or dialogue is used.
+ * music, jokes) is made here in code, except reach.webp, the splash picture,
+ * which the site's owner supplied.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react';
 import { drawMask } from './mask';
+import reach from './reach.webp';
 import './doom.css';
 
 const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };
@@ -114,6 +116,30 @@ const Rule = () => <div className="dm-rule" aria-hidden="true" />;
 const New = () => <b className="dm-new">NEW!</b>;
 const Win = ({ title, children }: { title: string; children: ReactNode }) => <section className="dm-win"><h2><span>{title}</span><i aria-hidden="true">_</i><i aria-hidden="true">□</i><i aria-hidden="true">×</i></h2><div>{children}</div></section>;
 function WordArt({ children, small }: { children: string; small?: boolean }) { return <span className={`dm-art${small ? ' dm-art--s' : ''}`} data-t={children}>{children}</span>; }
+
+/* -------------------------------------------------------------- splash */
+/** The entrance page every serious 1997 site had. Take the hand and it fires. */
+function Gate({ enter }: { enter: () => void }) {
+  const [fire, setFire] = useState(false);
+  const go = () => { if (fire) return; setFire(true); window.setTimeout(enter, calm() ? 0 : 900); };
+  const lean = (e: RPE<HTMLDivElement>) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', String((e.clientX - r.left) / r.width - 0.5)); e.currentTarget.style.setProperty('--my', String((e.clientY - r.top) / r.height - 0.5)); };
+  return (
+    <div className={`dm-gate${fire ? ' is-fire' : ''}`} onPointerMove={lean}>
+      <div className="dm-gate__art">
+        <img src={reach} alt="Doctor Doom in glowing cyan on black, crouched in his cape and reaching one armoured hand towards you" draggable={false} />
+        <i className="dm-gate__eyes" /><i className="dm-gate__palm" />
+        <button className="dm-gate__hand" onClick={go} aria-label="Take the hand and enter" />
+      </div>
+      <i className="dm-gate__scan" />
+      <div className="dm-gate__txt">
+        <h1><WordArt>DOOM</WordArt></h1>
+        <p>He is offering you his hand. It is not a kindness.</p>
+        <button className="dm-btn dm-gate__in" onClick={go}>&gt;&gt; ENTER &lt;&lt;</button>
+        <p><small>Optimised for 256 colours and total submission</small></p>
+      </div>
+    </div>
+  );
+}
 
 /* -------------------------------------------------------------- pages */
 function Home({ go }: { go: (p: Page) => void }) {
@@ -230,6 +256,7 @@ function Sums() {
 const Gallery = () => (
   <>
     <h1><WordArt small>GALLERY</WordArt></h1>
+    <Win title="the_hand.jpg (the good scan)"><img className="dm-pic" src={reach} alt="Doctor Doom reaching out an armoured hand, in cyan on black" /><p>Doom, reaching out to the public. The public has moved back.</p></Win>
     <Win title="castle_at_night.gif (160 x 100, 14 KB)"><Castle /><p>Home. The fire is decorative. <b>Click the picture to feed it.</b></p></Win>
     <Win title="Mask Forge 1.0"><p>Paint your own mask. It is kept on this computer until you melt it down.</p><Forge /></Win>
   </>
@@ -277,19 +304,20 @@ const PAGES: { id: Page; name: string; file: string }[] = [
 export default function Doom() {
   const [page, setPage] = useState<Page>('home'), [past, setPast] = useState<Page[]>([]);
   const [era, setEra] = useState(2), [n, setN] = useState(0), [busy, setBusy] = useState(true), [status, setStatus] = useState('');
+  const [inside, setInside] = useState(false);
   const midi = useMidi(), body = useRef<HTMLDivElement>(null), dust = useRef<HTMLDivElement>(null);
   const cur = PAGES.find((p) => p.id === page)!;
-  const go = (p: Page) => { if (p !== page) setPast((h) => [...h, page]); setPage(p); setN((v) => v + 1); };
-  const back = () => { if (!past.length) { setStatus('There is no going back. There is only Doom.'); return; } setPage(past[past.length - 1]); setPast((h) => h.slice(0, -1)); setN((v) => v + 1); };
+  const go = (p: Page) => { setInside(true); if (p !== page) setPast((h) => [...h, page]); setPage(p); setN((v) => v + 1); };
+  const back = () => { if (!past.length) { if (inside) { setInside(false); return; } setStatus('There is no going back. There is only Doom.'); return; } setPage(past[past.length - 1]); setPast((h) => h.slice(0, -1)); setN((v) => v + 1); };
   useEffect(() => { body.current?.scrollTo(0, 0); setBusy(true); setStatus('Connecting to doom.gov.lv at 28.8 kbps…'); const t = window.setTimeout(() => { setBusy(false); setStatus('Document: Doom'); }, calm() ? 0 : 1100); return () => clearTimeout(t); }, [page, n]);
   const spark = (e: RPE<HTMLDivElement>) => { if (e.pointerType !== 'mouse' || Math.random() < 0.5 || calm() || !dust.current) return; const s = document.createElement('i'); s.style.left = `${e.clientX}px`; s.style.top = `${e.clientY}px`; dust.current.append(s); window.setTimeout(() => s.remove(), 700); };
   const bar: [string, () => void][] = [['Back', back], ['Home', () => go('home')], ['Reload', () => setN((v) => v + 1)], [midi.on ? 'Stop MIDI' : 'Play MIDI', midi.toggle], ['Search', () => setStatus('Search results: 1 match. It is Doom.')], ['Stop', () => setStatus('Doom cannot be stopped.')]];
   return (
-    <div className="dm" data-era={ERAS[era].id} onPointerMove={spark}>
+    <div className={`dm${inside ? '' : ' is-gate'}`} data-era={ERAS[era].id} onPointerMove={spark}>
       <header className="dm-chrome">
-        <div className="dm-titlebar"><span>DOOM ON-LINE - [{cur.name}] - Doomscape Navigator 4.0</span></div>
+        <div className="dm-titlebar"><span>DOOM ON-LINE - [{inside ? cur.name : 'Entrance'}] - Doomscape Navigator 4.0</span></div>
         <div className="dm-tools">{bar.map(([t, f]) => <button key={t} className="dm-tool" onClick={f}>{t}</button>)}<span className={`dm-throb${busy ? ' is-busy' : ''}`} aria-hidden="true">D</span></div>
-        <div className="dm-loc"><label>Location:</label><output>http://www.doom.gov.lv/~victor/{cur.file}</output></div>
+        <div className="dm-loc"><label>Location:</label><output>http://www.doom.gov.lv/~victor/{inside ? cur.file : 'enter.html'}</output></div>
       </header>
       <div className="dm-frames">
         <nav className="dm-nav" aria-label="Pages">
@@ -302,6 +330,7 @@ export default function Doom() {
           </div>
         </nav>
         <main className="dm-body" ref={body}>
+          {!inside ? <Gate enter={() => { setInside(true); setN((v) => v + 1); }} /> : <>
           <div className="dm-marq" aria-hidden="true"><span>*** All hail Doom *** This page is best viewed on your knees, at 800 x 600 *** Latveria: population happy, by law *** Please do not feed the Doombots ***</span></div>
           <div className="dm-page" key={`${page}${n}`}>
             {page === 'home' && <Home go={go} />}{page === 'dossier' && <Dossier />}{page === 'lab' && <Lab />}{page === 'gallery' && <Gallery />}{page === 'guest' && <Guest />}
@@ -309,9 +338,10 @@ export default function Doom() {
             <footer className="dm-foot">
               <p className="dm-ring">[ <button className="dm-a" onClick={() => go(page)}>Prev</button> | <b>The Ring of Doom</b> | <button className="dm-a" onClick={() => go(page)}>Next</button> ]<br /><small>This webring has one member.</small></p>
               <p>Last updated: whenever Doom wished.</p>
-              <p className="dm-legal">Unofficial fan page made for fun. Not commercial, and not connected with or endorsed by Marvel or Disney. Doctor Doom and related characters belong to Marvel. The drawings, music and jokes here are original.</p>
+              <p className="dm-legal">Unofficial fan page made for fun. Not commercial, and not connected with or endorsed by Marvel or Disney. Doctor Doom and related characters belong to Marvel. The splash picture is fan-supplied artwork and belongs to its artist. The other drawings, the music and the jokes were made for this page.</p>
             </footer>
           </div>
+          </>}
         </main>
       </div>
       <div className="dm-status"><span className="dm-prog"><i className={busy ? 'is-busy' : ''} /></span><output>{status}</output></div>
