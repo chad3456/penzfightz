@@ -2,7 +2,7 @@
  * DOOM ON-LINE: an unofficial, non-commercial fan page, written as if Doctor
  * Doom had built his own home page in 1997. Everything on it (drawings,
  * music, jokes) is made here in code, except reach.webp, the splash picture,
- * which the site's owner supplied.
+ * fan art drawn by the site's owner.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type PointerEvent as RPE } from 'react';
 import { drawMask } from './mask';
@@ -256,7 +256,7 @@ function Sums() {
 const Gallery = () => (
   <>
     <h1><WordArt small>GALLERY</WordArt></h1>
-    <Win title="the_hand.jpg (the good scan)"><img className="dm-pic" src={reach} alt="Doctor Doom reaching out an armoured hand, in cyan on black" /><p>Doom, reaching out to the public. The public has moved back.</p></Win>
+    <Win title="the_hand.jpg (the good scan)"><img className="dm-pic" src={reach} alt="Doctor Doom reaching out an armoured hand, in cyan on black" /><p>Doom, reaching out to the public. The public has moved back. <small>Fan art by the owner of this site.</small></p></Win>
     <Win title="castle_at_night.gif (160 x 100, 14 KB)"><Castle /><p>Home. The fire is decorative. <b>Click the picture to feed it.</b></p></Win>
     <Win title="Mask Forge 1.0"><p>Paint your own mask. It is kept on this computer until you melt it down.</p><Forge /></Win>
   </>
@@ -338,7 +338,7 @@ export default function Doom() {
             <footer className="dm-foot">
               <p className="dm-ring">[ <button className="dm-a" onClick={() => go(page)}>Prev</button> | <b>The Ring of Doom</b> | <button className="dm-a" onClick={() => go(page)}>Next</button> ]<br /><small>This webring has one member.</small></p>
               <p>Last updated: whenever Doom wished.</p>
-              <p className="dm-legal">Unofficial fan page made for fun. Not commercial, and not connected with or endorsed by Marvel or Disney. Doctor Doom and related characters belong to Marvel. The splash picture is fan-supplied artwork and belongs to its artist. The other drawings, the music and the jokes were made for this page.</p>
+              <p className="dm-legal">Unofficial fan page made for fun. Not commercial, and not connected with or endorsed by Marvel or Disney. Doctor Doom and related characters belong to Marvel. The splash picture is original fan art by the owner of this site. The other drawings, the music and the jokes were made for this page.</p>
             </footer>
           </div>
           </>}
