@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 
 // One site is shown at a time. Earlier ones are kept and open with ?site=...
 // Change DEFAULT to put another one on the front page.
-const DEFAULT = 'doom';
+const DEFAULT = 'cinema';
 const SITES: Record<string, { title: string; load: () => Promise<{ default: ComponentType }> }> = {
+  cinema: { title: 'Filmi Kundli · फ़िल्मी कुंडली', load: () => import('./cinema/Cinema') },
   doom: { title: 'DOOM ON-LINE - Welcome, insect', load: () => import('./doom/Doom') },
   ramayana: { title: 'Ramayana · ラーマーヤナ', load: () => import('./saga/Saga') },
   compass: { title: 'Twelve-Point Compass', load: async () => { await import('./compass/compass.css'); return import('./compass/Compass'); } },

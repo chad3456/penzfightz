@@ -1,8 +1,8 @@
 # The Back Bench
 
-> **Current site:** the front page is **DOOM ON-LINE** (`src/doom/`), an
-> unofficial, non-commercial fan page written as Doctor Doom's own 1997 home
-> page. Earlier sites are kept and open with `?site=ramayana`,
+> **Current site:** the front page is **Filmi Kundli** (`src/cinema/`), a
+> 72-statement, twelve-axis test of what you believe Hindi films are for.
+> Earlier sites are kept and open with `?site=doom`, `?site=ramayana`,
 > `?site=compass` or `?site=arcade`; change `DEFAULT` in `src/main.tsx` to
 > put another one on the front page.
 
